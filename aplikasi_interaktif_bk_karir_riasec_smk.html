@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Asesmen & Bimbingan Karir RIASEC SMK</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Beautiful Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f4ff',
+                            100: '#e1ebff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        accent: {
+                            realistic: '#ef4444',     /* Red */
+                            investigative: '#3b82f6', /* Blue */
+                            artistic: '#ec4899',      /* Pink */
+                            social: '#10b981',        /* Green */
+                            enterprising: '#f59e0b',  /* Yellow/Orange */
+                            conventional: '#8b5cf6'   /* Purple */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 flex flex-col min-h-screen">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-brand-600 text-white rounded-xl shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-compass-drafting text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg tracking-tight text-slate-900">EduKarir <span class="text-brand-600">SMK</span></h1>
+                    <p class="text-xs text-slate-500 font-medium">Bimbingan & Konseling Layanan Karir</p>
+                </div>
+            </div>
+            
+            <!-- Student Profile Badges (Visible after login) -->
+            <div id="user-badge" class="hidden flex items-center space-x-3 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
+                <div class="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm" id="user-avatar-initial">
+                    S
+                </div>
+                <div class="text-left hidden sm:block">
+                    <p class="text-xs font-bold text-slate-700 leading-none" id="user-badge-name">Nama Siswa</p>
+                    <p class="text-[10px] text-slate-500 font-semibold" id="user-badge-meta">Kelas 10 | DKV</p>
+                </div>
+                <button onclick="logout()" class="text-slate-400 hover:text-red-500 transition-colors p-1" title="Keluar">
+                    <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col justify-center">
+        
+        <!-- SCREEN 1: LOGIN / REGISTRATION -->
+        <div id="screen-login" class="w-full max-w-md mx-auto bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden transform transition-all duration-300">
+            <div class="bg-gradient-to-r from-brand-600 to-indigo-600 p-8 text-white text-center relative">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                <div class="inline-flex p-3 bg-white/10 backdrop-blur-md rounded-2xl mb-4">
+                    <i class="fa-solid fa-user-graduate text-3xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold">Selamat Datang di EduKarir</h2>
+                <p class="text-white/80 text-sm mt-1">E-Modul & Asesmen Karir RIASEC Interaktif untuk Siswa SMK</p>
+            </div>
+            
+            <form id="form-login" onsubmit="handleLogin(event)" class="p-8 space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Nama Lengkap</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-regular fa-user"></i>
+                        </span>
+                        <input type="text" id="input-name" required class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all placeholder:text-slate-400 text-sm" placeholder="Masukkan nama lengkap Anda">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Kelas / Tingkat</label>
+                        <select id="input-class" required class="w-full px-3 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all text-sm">
+                            <option value="">Pilih Kelas</option>
+                            <option value="10">Kelas X (10) SMK</option>
+                            <option value="11">Kelas XI (11) SMK</option>
+                            <option value="12">Kelas XII (12) SMK</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Asal Sekolah</label>
+                        <input type="text" id="input-school" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all placeholder:text-slate-400 text-sm" placeholder="Nama SMK">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Program Keahlian / Jurusan SMK</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </span>
+                        <select id="input-major" required class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all text-sm">
+                            <option value="">Pilih Program Keahlian</option>
+                            <option value="RPL">Rekayasa Perangkat Lunak (RPL)</option>
+                            <option value="TKJ">Teknik Komputer & Jaringan (TKJ)</option>
+                            <option value="DKV">Desain Komunikasi Visual (DKV) / Multimedia</option>
+                            <option value="AK">Akuntansi & Keuangan Lembaga (AKL)</option>
+                            <option value="OTKP">Otomatisasi & Tata Kelola Perkantoran (OTKP)</option>
+                            <option value="BD">Bisnis Digital / Pemasaran (BDP)</option>
+                            <option value="TKR">Teknik Kendaraan Ringan (TKR) / Otomotif</option>
+                            <option value="TPM">Teknik Pemesinan (TPM)</option>
+                            <option value="TKP">Desain Pemodelan & Informasi Bangunan (Sipil/Arsitektur)</option>
+                            <option value="KK">Keperawatan / Asisten Keperawatan</option>
+                            <option value="ULW">Usaha Layanan Pariwisata (ULW)</option>
+                            <option value="LK">Layanan Kesehatan (LK)</option>
+                            <option value="TB">Tata Boga</option>
+                            <option value="TBs">Tata Busana</option>
+                            <option value="Lainnya">Program Keahlian Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-brand-500/20 transition-all hover:translate-y-[-1px] active:translate-y-[1px] text-sm flex items-center justify-center space-x-2">
+                        <span>Mulai Belajar & Eksplorasi</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- SCREEN 2: INTERACTIVE LEARNING MODULE (BAHAN AJAR) -->
+        <div id="screen-learning" class="hidden w-full max-w-5xl mx-auto space-y-6">
+            <!-- Header / Motivation banner -->
+            <div class="bg-gradient-to-r from-indigo-900 to-brand-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl">
+                <div class="absolute right-0 top-0 w-1/3 h-full opacity-10 bg-[radial-gradient(#fff_2px,transparent_2px)] [background-size:24px_24px] hidden md:block"></div>
+                <div class="max-w-2xl relative z-10">
+                    <div class="inline-flex bg-brand-500/20 border border-brand-400/30 text-brand-200 text-xs font-bold px-3 py-1.5 rounded-full mb-3 uppercase tracking-wider">
+                        <i class="fa-solid fa-book-open mr-2 self-center"></i>Bahan Ajar Interaktif BK Karir
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">Memahami Bakat & Minat Melalui Metode RIASEC</h2>
+                    <p class="text-indigo-200 text-sm sm:text-base mt-2">Sebelum melakukan asesmen, mari pelajari 6 tipe kepribadian karir menurut teori John Holland. Pengetahuan ini membantu kamu mengenali diri dan merancang masa depan pasca-SMK!</p>
+                </div>
+            </div>
+
+            <!-- Interactive RIASEC Hexagon Explorer Card -->
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-md p-6 sm:p-8">
+                <h3 class="text-xl font-extrabold text-slate-900 mb-6 flex items-center space-x-2">
+                    <span class="w-2.5 h-6 bg-brand-600 rounded-full inline-block"></span>
+                    <span>Klik Tipe Kepribadian di Bawah untuk Mempelajarinya:</span>
+                </h3>
+
+                <!-- Grid Buttons to toggle descriptions -->
+                <div class="grid grid-cols-2 md:grid-cols-6 gap-3 sm:gap-4 mb-8">
+                    <button onclick="selectMaterial('R')" id="btn-mat-R" class="material-tab flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-red-500/20 bg-red-50/50 hover:bg-red-50 text-red-700 transition-all active:scale-95">
+                        <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-xl mb-2 text-red-600 shadow-sm"><i class="fa-solid fa-wrench"></i></div>
+                        <span class="text-xs font-extrabold tracking-wider">R</span>
+                        <span class="text-[10px] font-bold uppercase tracking-tight text-slate-500">Realistic</span>
+                    </button>
+                    <button onclick="selectMaterial('I')" id="btn-mat-I" class="material-tab flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-100 hover:border-blue-500/20 hover:bg-blue-50/30 text-slate-700 transition-all active:scale-95">
+                        <div class="w-12 h-12 rounded-full bg-blue-100/60 flex items-center justify-center text-xl mb-2 text-blue-600 shadow-sm"><i class="fa-solid fa-flask"></i></div>
+                        <span class="text-xs font-extrabold tracking-wider text-blue-700">I</span>
+                        <span class="text-[10px] font-bold uppercase tracking-tight text-slate-500">Investigative</span>
+                    </button>
+                    <button onclick="selectMaterial('A')" id="btn-mat-A" class="material-tab flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-100 hover:border-pink-500/20 hover:bg-pink-50/30 text-slate-700 transition-all active:scale-95">
+                        <div class="w-12 h-12 rounded-full bg-pink-100/60 flex items-center justify-center text-xl mb-2 text-pink-600 shadow-sm"><i class="fa-solid fa-palette"></i></div>
+                        <span class="text-xs font-extrabold tracking-wider text-pink-700">A</span>
+                        <span class="text-[10px] font-bold uppercase tracking-tight text-slate-500">Artistic</span>
+                    </button>
+                    <button onclick="selectMaterial('S')" id="btn-mat-S" class="material-tab flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-100 hover:border-emerald-500/20 hover:bg-emerald-50/30 text-slate-700 transition-all active:scale-95">
+                        <div class="w-12 h-12 rounded-full bg-emerald-100/60 flex items-center justify-center text-xl mb-2 text-emerald-600 shadow-sm"><i class="fa-solid fa-users"></i></div>
+                        <span class="text-xs font-extrabold tracking-wider text-emerald-700">S</span>
+                        <span class="text-[10px] font-bold uppercase tracking-tight text-slate-500">Social</span>
+                    </button>
+                    <button onclick="selectMaterial('E')" id="btn-mat-E" class="material-tab flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-100 hover:border-amber-500/20 hover:bg-amber-50/30 text-slate-700 transition-all active:scale-95">
+                        <div class="w-12 h-12 rounded-full bg-amber-100/60 flex items-center justify-center text-xl mb-2 text-amber-600 shadow-sm"><i class="fa-solid fa-chart-line"></i></div>
+                        <span class="text-xs font-extrabold tracking-wider text-amber-700">E</span>
+                        <span class="text-[10px] font-bold uppercase tracking-tight text-slate-500">Enterprising</span>
+                    </button>
+                    <button onclick="selectMaterial('C')" id="btn-mat-C" class="material-tab flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-100 hover:border-purple-500/20 hover:bg-purple-50/30 text-slate-700 transition-all active:scale-95">
+                        <div class="w-12 h-12 rounded-full bg-purple-100/60 flex items-center justify-center text-xl mb-2 text-purple-600 shadow-sm"><i class="fa-solid fa-folder-open"></i></div>
+                        <span class="text-xs font-extrabold tracking-wider text-purple-700">C</span>
+                        <span class="text-[10px] font-bold uppercase tracking-tight text-slate-500">Conventional</span>
+                    </button>
+                </div>
+
+                <!-- Material Description Box (Dynamic) -->
+                <div id="material-content" class="bg-slate-50 border border-slate-100 rounded-2xl p-6 relative min-h-[220px] transition-all duration-300">
+                    <!-- Dynamic content will render here -->
+                </div>
+            </div>
+
+            <!-- Navigation Box -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-6 bg-slate-100/80 rounded-2xl">
+                <div class="flex items-center space-x-3">
+                    <span class="flex h-3 w-3 relative">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                    </span>
+                    <p class="text-xs font-bold text-slate-600 uppercase tracking-wider">Sudah siap mencari tahu kode kepribadianmu?</p>
+                </div>
+                <button onclick="goToTest()" class="w-full sm:w-auto px-8 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-lg shadow-brand-500/20 transition-all text-sm flex items-center justify-center space-x-2">
+                    <span>Mulai Tes Asesmen RIASEC</span>
+                    <i class="fa-solid fa-rocket"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RIASEC ASSESSMENT TEST -->
+        <div id="screen-test" class="hidden w-full max-w-4xl mx-auto space-y-6">
+            <!-- Progress Tracker -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p id="current-section-title" class="text-sm font-extrabold uppercase tracking-widest text-brand-600">Realistic (R) - Realistis</p>
+                        <p class="text-xs text-slate-400 font-semibold" id="progress-text">Kategori 1 dari 6</p>
+                    </div>
+                    <div class="bg-brand-50 px-3 py-1.5 rounded-lg text-xs font-extrabold text-brand-700">
+                        Total Soal: <span id="answered-count">0</span> / 30 Setuju
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                    <div id="test-progress-bar" class="bg-brand-600 h-full transition-all duration-500 ease-out" style="width: 16.66%;"></div>
+                </div>
+            </div>
+
+            <!-- Category Indicator Circle Navigation -->
+            <div class="flex justify-between items-center max-w-md mx-auto bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                <div id="step-dot-R" class="w-8 h-8 rounded-full border-2 border-brand-600 bg-brand-50 text-brand-700 flex items-center justify-center font-extrabold text-xs transition-all">R</div>
+                <div class="h-0.5 bg-slate-200 flex-grow mx-1"></div>
+                <div id="step-dot-I" class="w-8 h-8 rounded-full border border-slate-200 text-slate-400 flex items-center justify-center font-extrabold text-xs transition-all">I</div>
+                <div class="h-0.5 bg-slate-200 flex-grow mx-1"></div>
+                <div id="step-dot-A" class="w-8 h-8 rounded-full border border-slate-200 text-slate-400 flex items-center justify-center font-extrabold text-xs transition-all">A</div>
+                <div class="h-0.5 bg-slate-200 flex-grow mx-1"></div>
+                <div id="step-dot-S" class="w-8 h-8 rounded-full border border-slate-200 text-slate-400 flex items-center justify-center font-extrabold text-xs transition-all">S</div>
+                <div class="h-0.5 bg-slate-200 flex-grow mx-1"></div>
+                <div id="step-dot-E" class="w-8 h-8 rounded-full border border-slate-200 text-slate-400 flex items-center justify-center font-extrabold text-xs transition-all">E</div>
+                <div class="h-0.5 bg-slate-200 flex-grow mx-1"></div>
+                <div id="step-dot-C" class="w-8 h-8 rounded-full border border-slate-200 text-slate-400 flex items-center justify-center font-extrabold text-xs transition-all">C</div>
+            </div>
+
+            <!-- Active Category Questionnaire Container -->
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-md p-6 sm:p-8 space-y-6">
+                <div class="border-b border-slate-100 pb-4">
+                    <h3 class="text-lg sm:text-xl font-black text-slate-900" id="category-headline-text">Kategori Realistic (R)</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Petunjuk: Centang pernyataan di bawah jika Anda <strong>setuju</strong> atau <strong>menyukai</strong> aktivitas tersebut.</p>
+                </div>
+
+                <!-- Questions List Inside Active Category -->
+                <div class="space-y-3.5" id="questions-container">
+                    <!-- Dynamically populated via JS -->
+                </div>
+            </div>
+
+            <!-- Test Control Buttons -->
+            <div class="flex items-center justify-between">
+                <button onclick="prevCategory()" id="btn-prev-test" class="px-6 py-3 bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold rounded-xl transition-all text-sm flex items-center space-x-2 invisible">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    <span>Kembali</span>
+                </button>
+
+                <button onclick="nextCategory()" id="btn-next-test" class="px-8 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-lg shadow-brand-500/20 transition-all text-sm flex items-center space-x-2">
+                    <span id="btn-next-test-text">Lanjut Kategori</span>
+                    <i class="fa-solid fa-chevron-right" id="btn-next-test-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 4: RIASEC ASSESSMENT RESULTS DASHBOARD -->
+        <div id="screen-result" class="hidden w-full max-w-5xl mx-auto space-y-6">
+            <!-- Top Congratulations Banner -->
+            <div class="bg-gradient-to-r from-teal-800 to-brand-800 rounded-3xl p-6 sm:p-8 text-white relative shadow-xl overflow-hidden">
+                <div class="absolute right-0 top-0 w-1/4 h-full opacity-10 bg-[radial-gradient(#fff_2px,transparent_2px)] [background-size:20px_20px] hidden md:block"></div>
+                <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <div class="inline-flex bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider">
+                            <i class="fa-solid fa-circle-check mr-2 self-center"></i>Tes Selesai & Hasil Langsung Keluar!
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold" id="result-congrats-title">Selamat, Nama Siswa!</h2>
+                        <p class="text-teal-100 text-sm max-w-xl">Minat bakat utamamu telah berhasil dianalisis dengan model RIASEC Holland. Berikut adalah laporan komprehensif penunjang karir masa depanmu.</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 text-center w-full md:w-auto">
+                        <p class="text-[10px] text-white/75 font-extrabold uppercase tracking-widest">Kode Holland Utama Kamu</p>
+                        <p class="text-3xl sm:text-4xl font-black text-white tracking-widest mt-1" id="holland-code-badge">R-I-S</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score Charts & Dimension Highlights -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Chart card -->
+                <div class="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-md lg:col-span-7 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-1 flex items-center space-x-2">
+                            <span class="w-2.5 h-6 bg-brand-600 rounded-full inline-block"></span>
+                            <span>Visualisasi Profil RIASEC Kamu</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-6">Grafik ini menunjukkan sebaran minat kamu di setiap tipe kepribadian.</p>
+                    </div>
+                    <!-- Chart canvas wrapper -->
+                    <div class="relative w-full aspect-square max-h-[340px] mx-auto flex items-center justify-center">
+                        <canvas id="riasecRadarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Scoreboard details -->
+                <div class="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-md lg:col-span-5 space-y-4 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-1">Rincian Skor Perolehan</h3>
+                        <p class="text-xs text-slate-500 mb-4">Nilai berkisar antara 0 - 5 untuk masing-masing tipe kepribadian.</p>
+                    </div>
+
+                    <div class="space-y-3.5" id="scoreboard-progress-bars">
+                        <!-- Dynamic items generated via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Holland Career Fit & Explanations -->
+            <div class="bg-white rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-md space-y-6">
+                <div class="border-b border-slate-100 pb-4">
+                    <h3 class="text-xl font-extrabold text-slate-900">Analisis Tipe Kepribadian & Rekomendasi Karir SMK</h3>
+                    <p class="text-xs text-slate-500 mt-1">Kami memetakan hasil tes ini khusus dengan profil program keahlian SMK saat ini agar kamu lebih paham arah karir terbaikmu!</p>
+                </div>
+
+                <!-- Explanation Box -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="top-3-explanations-cards">
+                    <!-- Dynamic Top 3 Descriptions -->
+                </div>
+            </div>
+
+            <!-- SMK Career Path Recommendation Dashboard (Bekerja, Melanjutkan, Wirausaha) -->
+            <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 relative overflow-hidden">
+                <div class="absolute inset-0 opacity-5 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                
+                <div class="border-b border-white/10 pb-4 relative z-10">
+                    <span class="bg-indigo-500/20 text-indigo-300 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-widest border border-indigo-400/20">Panduan BK Masa Depan</span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Peta Jalan Karir Masa Depan (Rekomendasi SMK)</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">Sesuai program keahlian SMK kamu, berikut rekomendasi strategi Bekerja, Melanjutkan Kuliah, maupun Wirausaha (Konsep BMW SMK).</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
+                    <!-- Bekerja Card -->
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-3 hover:bg-white/10 transition-all">
+                        <div class="w-10 h-10 bg-emerald-500/20 text-emerald-300 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-briefcase"></i></div>
+                        <h4 class="text-base font-extrabold text-emerald-300">B - Bekerja (Langsung Kerja)</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed" id="rec-working">Menampilkan saran industri kerja...</p>
+                    </div>
+
+                    <!-- Melanjutkan Card -->
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-3 hover:bg-white/10 transition-all">
+                        <div class="w-10 h-10 bg-blue-500/20 text-blue-300 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-university"></i></div>
+                        <h4 class="text-base font-extrabold text-blue-300">M - Melanjutkan (Kuliah)</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed" id="rec-studying">Menampilkan jurusan kuliah relevan...</p>
+                    </div>
+
+                    <!-- Wirausaha Card -->
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-3 hover:bg-white/10 transition-all">
+                        <div class="w-10 h-10 bg-amber-500/20 text-amber-300 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-store"></i></div>
+                        <h4 class="text-base font-extrabold text-amber-300">W - Wirausaha (Mulai Bisnis)</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed" id="rec-entrepreneurship">Menampilkan gagasan ide usaha...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI CAREER COUNSELOR CHAT PANEL (Using Gemini API) -->
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-md p-6 sm:p-8 space-y-6">
+                <div>
+                    <div class="inline-flex bg-brand-50 border border-brand-100 text-brand-600 text-xs font-bold px-3 py-1.5 rounded-full mb-3 uppercase tracking-wider">
+                        <i class="fa-solid fa-robot mr-2 self-center"></i>Fitur Tambahan: Konseling AI Guru BK
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-900">Konsultasikan Hasilmu dengan AI Konselor Karir</h3>
+                    <p class="text-xs text-slate-500 mt-1">Kamu dapat menanyakan apa saja seputar jalur pendidikan tinggi, prospek kerja, atau kebingungan karirmu sesuai dengan hasil tes di atas!</p>
+                </div>
+
+                <!-- Chat Display Window -->
+                <div class="border border-slate-200 bg-slate-50 rounded-2xl p-4 h-[300px] overflow-y-auto space-y-3 scrollbar-thin flex flex-col" id="chat-messages-container">
+                    <div class="bg-brand-50 text-brand-900 text-xs p-3.5 rounded-2xl border border-brand-100 max-w-[85%] self-start space-y-1">
+                        <p class="font-extrabold">Halo, Saya AI Konselor Karir EduKarir!</p>
+                        <p>Saya telah menganalisis hasil tes RIASEC kamu. Ada yang ingin kamu tanyakan atau diskusikan mengenai pilihan karir masa depanmu?</p>
+                    </div>
+                </div>
+
+                <!-- Quick Prompt Buttons -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="sendQuickPrompt('Bagaimana strategi terbaik mencari kerja di industri saat ini?')" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1.5 rounded-full transition-colors">
+                        "Kerja" - Industri & Prospek
+                    </button>
+                    <button onclick="sendQuickPrompt('Rekomendasikan jurusan kuliah D4/S1 yang linear dengan SMK saya!')" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1.5 rounded-full transition-colors">
+                        "Kuliah" - Jurusan Linear
+                    </button>
+                    <button onclick="sendQuickPrompt('Apa ide bisnis kreatif yang cocok dengan bakat minat RIASEC saya?')" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1.5 rounded-full transition-colors">
+                        "Wirausaha" - Ide Bisnis
+                    </button>
+                </div>
+
+                <!-- Chat Input Row -->
+                <form id="chat-input-form" onsubmit="handleSendMessage(event)" class="flex gap-2">
+                    <input type="text" id="chat-message-input" required placeholder="Tanyakan kebingungan karirmu di sini..." class="flex-grow px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent text-sm">
+                    <button type="submit" id="btn-send-chat" class="px-5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-md shadow-brand-500/10 flex items-center justify-center transition-all">
+                        <i class="fa-solid fa-paper-plane text-sm"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Page Action / Print or Reset buttons -->
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button onclick="printReport()" class="px-8 py-3.5 bg-slate-900 hover:bg-black text-white font-bold rounded-xl shadow-lg transition-all text-sm flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Cetak / Simpan PDF Hasil Tes</span>
+                </button>
+                <button onclick="resetTest()" class="px-8 py-3.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-bold rounded-xl transition-all text-sm flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Ulangi Tes Asesmen</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-100 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-xs text-slate-400 font-medium">© 2026 EduKarir SMK - Dikembangkan untuk Layanan Bimbingan & Konseling Karir Terpadu.</p>
+        </div>
+    </footer>
+
+    <!-- Custom Modal/Notification for user alerts (NO ALERTS) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-100 max-w-sm w-full p-6 text-center space-y-4">
+            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h4 class="text-base font-extrabold text-slate-900" id="modal-title">Peringatan</h4>
+                <p class="text-xs text-slate-500 mt-1" id="modal-desc">Deskripsi peringatan akan ditaruh di sini secara dinamis.</p>
+            </div>
+            <button onclick="closeModal()" class="w-full bg-slate-900 hover:bg-black text-white py-2.5 rounded-xl text-xs font-bold transition-all">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <!-- JS LOGIC AND DATA -->
+    <script>
+        
+        // Student Profile State
+        let studentProfile = {
+            name: '',
+            classLevel: '',
+            school: '',
+            major: ''
+        };
+
+        // Static RIASEC Questions Database
+        const riasecQuestions = {
+            R: [
+                { id: 'R1', text: "Saya suka bekerja dengan tangan atau mesin." },
+                { id: 'R2', text: "Saya menikmati aktivitas fisik di luar ruangan." },
+                { id: 'R3', text: "Saya pandai memperbaiki barang-barang." },
+                { id: 'R4', text: "Saya suka membangun atau merakit sesuatu." },
+                { id: 'R5', text: "Saya tertarik pada pekerjaan mekanik atau teknis." }
+            ],
+            I: [
+                { id: 'I1', text: "Saya suka memecahkan masalah yang rumit." },
+                { id: 'I2', text: "Saya tertarik pada sains dan penelitian." },
+                { id: 'I3', text: "Saya menikmati membaca buku tentang topik ilmiah." },
+                { id: 'I4', text: "Saya suka menganalisis data atau ide." },
+                { id: 'I5', text: "Saya pandai dalam matematika atau logika." }
+            ],
+            A: [
+                { id: 'A1', text: "Saya suka menggambar, melukis, atau berkreasi." },
+                { id: 'A2', text: "Saya menikmati menulis cerita atau puisi." },
+                { id: 'A3', text: "Saya tertarik pada musik, teater, atau seni." },
+                { id: 'A4', text: "Saya suka mendesain sesuatu yang unik." },
+                { id: 'A5', text: "Saya memiliki imajinasi yang kuat." }
+            ],
+            S: [
+                { id: 'S1', text: "Saya suka membantu orang lain." },
+                { id: 'S2', text: "Saya menikmati mengajar atau melatih orang." },
+                { id: 'S3', text: "Saya pandai dalam komunikasi dan empati." },
+                { id: 'S4', text: "Saya suka bekerja dalam tim untuk melayani masyarakat." },
+                { id: 'S5', text: "Saya tertarik pada pekerjaan seperti konseling atau perawatan." }
+            ],
+            E: [
+                { id: 'E1', text: "Saya suka memecahkan masalah dengan memimpin dan mempengaruhi orang lain." },
+                { id: 'E2', text: "Saya menikmati mempromosikan atau menjual ide atau produk." },
+                { id: 'E3', text: "Saya ambisius dan suka mengambil risiko dalam mewujudkan ide." },
+                { id: 'E4', text: "Saya pandai dalam negosiasi dan melakukan presentasi." },
+                { id: 'E5', text: "Saya tertarik pada bisnis, penjualan, dan kewirausahaan." }
+            ],
+            C: [
+                { id: 'C1', text: "Saya suka mengatur, mengelola, dan mengelompokkan data." },
+                { id: 'C2', text: "Saya sangat teliti dan menyukai pekerjaan yang terstruktur rapi." },
+                { id: 'C3', text: "Saya merasa nyaman bekerja dengan administrasi dan prosedur jelas." },
+                { id: 'C4', text: "Saya menikmati bekerja dengan angka, dokumen, atau berkas." },
+                { id: 'C5', text: "Saya menyukai pekerjaan dengan rutinitas dan instruksi yang teratur." }
+            ]
+        };
+
+        // Static RIASEC Material Database for "Bahan Ajar"
+        const riasecMaterials = {
+            R: {
+                title: "Realistic (R) - Realistis / Praktis",
+                iconClass: "fa-wrench text-red-600 bg-red-100",
+                description: "Tipe ini menyukai pekerjaan yang memerlukan keahlian fisik, praktik langsung, penggunaan mesin, peralatan, dan interaksi langsung dengan alam atau benda mati. Tipe R cenderung menyukai aktivitas kerja di luar ruangan dibanding di belakang meja.",
+                characteristics: ["Praktis", "Berorientasi pada aksi", "Kuat secara fisik", "Teknis", "Suka tantangan nyata"],
+                careers: ["Mekanik/Teknisi", "Enginer Sipil/Arsitek", "Operator Mesin", "Ahli Pertanian", "Pilot/Masinis"],
+                suitableMajors: ["Teknik Otomotif", "Teknik Mesin", "Kelistrikan", "Teknik Bangunan / Arsitektur"]
+            },
+            I: {
+                title: "Investigative (I) - Investigatif / Analitis",
+                iconClass: "fa-flask text-blue-600 bg-blue-100",
+                description: "Tipe ini menyukai aktivitas yang membutuhkan penyelidikan, observasi, penelitian ilmiah, analisis data mendalam, dan pemecahan masalah teoritis yang rumit. Mereka cenderung mandiri, rasional, dan haus akan pengetahuan baru.",
+                characteristics: ["Rasional", "Analitis", "Intelektual", "Skeptis/Kritis", "Suka memecahkan teka-teki"],
+                careers: ["Peneliti ilmiah", "Programmer/Software Developer", "Data Analyst", "Dokter/Apoteker", "Laboran"],
+                suitableMajors: ["RPL (Rekayasa Perangkat Lunak)", "TKJ (Teknik Jaringan)", "Kimia Industri", "Farmasi"]
+            },
+            A: {
+                title: "Artistic (A) - Artistik / Kreatif",
+                iconClass: "fa-palette text-pink-600 bg-pink-100",
+                description: "Tipe ini menyukai kebebasan dalam mengekspresikan diri, imajinatif, kreatif, dan tidak terlalu menyukai aturan yang kaku. Mereka unggul dalam menciptakan ide-ide orisinal berupa karya visual, tulisan, musik, maupun pertunjukan seni.",
+                characteristics: ["Ekspresif", "Imajinatif", "Orisinal", "Non-konformis", "Peka secara estetika"],
+                careers: ["Desainer Grafis", "Animator", "Fashion Designer", "Content Creator", "Penulis Kreatif"],
+                suitableMajors: ["Desain Komunikasi Visual (DKV)", "Multimedia", "Tata Busana", "Kriya Kreatif"]
+            },
+            S: {
+                title: "Social (S) - Sosial / Penolong",
+                iconClass: "fa-users text-emerald-600 bg-emerald-100",
+                description: "Tipe ini menyukai interaksi sosial yang bertujuan untuk membantu, mengajar, menyembuhkan, melatih, atau memfasilitasi kebutuhan orang lain. Mereka memiliki empati yang sangat tinggi dan unggul dalam berkomunikasi serta berkolaborasi.",
+                characteristics: ["Empati tinggi", "Komunikatif", "Ramah", "Sabar", "Senang bekerja sama"],
+                careers: ["Guru/Instruktur", "Konselor/Guru BK", "Perawat/Tenaga Medis", "Customer Service", "Pekerja Sosial"],
+                suitableMajors: ["Keperawatan", "Pekerjaan Sosial", "Manajemen Layanan Hotel/Wisata"]
+            },
+            E: {
+                title: "Enterprising (E) - Enterprising / Jiwa Bisnis",
+                iconClass: "fa-chart-line text-amber-600 bg-amber-100",
+                description: "Tipe ini memiliki kecenderungan tinggi untuk memimpin, memotivasi, membujuk (persuasi), dan mengarahkan kelompok demi mencapai tujuan bisnis tertentu. Mereka percaya diri, menyukai tantangan baru, berorientasi hasil, dan pandai bernegosiasi.",
+                characteristics: ["Ambisius", "Persuasif", "Percaya diri", "Energetik", "Berani mengambil risiko"],
+                careers: ["Pengusaha (Wirausaha)", "Manajer Penjualan/Sales", "Project Manager", "Marketer", "Politisi"],
+                suitableMajors: ["Bisnis Digital", "Manajemen Pemasaran", "Layanan Logistik & Retail"]
+            },
+            C: {
+                title: "Conventional (C) - Konvensional / Terstruktur",
+                iconClass: "fa-folder-open text-purple-600 bg-purple-100",
+                description: "Tipe ini menyukai keteraturan, keakuratan, ketelitian tinggi, dan pekerjaan dengan struktur regulasi yang jelas. Mereka sangat pandai mengorganisasi data, mengelola dokumen keuangan, mencatat administrasi, dan bekerja secara sistematis.",
+                characteristics: ["Sangat teliti", "Terstruktur", "Praktis", "Metodis/Sistematis", "Efisien"],
+                careers: ["Akuntan/Analis Keuangan", "Staff Administrasi Perkantoran", "Arsiparis", "Database Administrator"],
+                suitableMajors: ["Akuntansi & Keuangan Lembaga", "Otomatisasi & Tata Kelola Perkantoran (OTKP)"]
+            }
+        };
+
+        // User Test Answers State
+        let userAnswers = {
+            R: {},
+            I: {},
+            A: {},
+            S: {},
+            E: {},
+            C: {}
+        };
+
+        const riasecKeys = ['R', 'I', 'A', 'S', 'E', 'C'];
+        const riasecLongNames = {
+            R: 'Realistic',
+            I: 'Investigative',
+            A: 'Artistic',
+            S: 'Social',
+            E: 'Enterprising',
+            C: 'Conventional'
+        };
+
+        let currentCategoryIndex = 0; // Index of active category in the test (0 to 5)
+        let chartInstance = null;
+        let chatHistory = [];
+
+
+        // Initialize learning tab when DOM content is ready
+        window.onload = function() {
+            selectMaterial('R');
+        };
+
+        // Custom Modal helper (replaces browser alert)
+        function showCustomModal(title, desc) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // Screen transition helper
+        function showScreen(screenId) {
+            // Hide all main screens
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-learning').classList.add('hidden');
+            document.getElementById('screen-test').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+
+            // Show selected screen
+            document.getElementById(screenId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+
+        // Handling login form submit
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('input-name').value.trim();
+            const classLevel = document.getElementById('input-class').value;
+            const school = document.getElementById('input-school').value.trim();
+            const major = document.getElementById('input-major').value;
+
+            if (!name || !classLevel || !school || !major) {
+                showCustomModal("Data Belum Lengkap", "Silakan isi semua data profil Anda terlebih dahulu.");
+                return;
+            }
+
+            // Save state
+            studentProfile = { name, classLevel, school, major };
+
+            // Update user badge in UI
+            document.getElementById('user-badge-name').textContent = name;
+            
+            const majorText = document.getElementById('input-major').options[document.getElementById('input-major').selectedIndex].text;
+            document.getElementById('user-badge-meta').textContent = `Kelas ${classLevel} | ${majorText}`;
+            document.getElementById('user-avatar-initial').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('user-badge').classList.remove('hidden');
+
+            // Navigate to Learning Screen (Goal: Students MUST understand interests before testing)
+            showScreen('screen-learning');
+        }
+
+        function logout() {
+            studentProfile = { name: '', classLevel: '', school: '', major: '' };
+            document.getElementById('user-badge').classList.add('hidden');
+            // Reset input values
+            document.getElementById('input-name').value = '';
+            document.getElementById('input-class').value = '';
+            document.getElementById('input-school').value = '';
+            document.getElementById('input-major').value = '';
+            showScreen('screen-login');
+        }
+
+
+        // Function to load descriptions in Learning module dynamically
+        function selectMaterial(categoryKey) {
+            const data = riasecMaterials[categoryKey];
+            const container = document.getElementById('material-content');
+            
+            // Highlight active button
+            document.querySelectorAll('.material-tab').forEach(btn => {
+                btn.className = "material-tab flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-100 hover:border-slate-300 text-slate-700 transition-all active:scale-95";
+            });
+            
+            const colors = {
+                R: "border-red-500/20 bg-red-50/50 text-red-700",
+                I: "border-blue-500/20 bg-blue-50/50 text-blue-700",
+                A: "border-pink-500/20 bg-pink-50/50 text-pink-700",
+                S: "border-emerald-500/20 bg-emerald-50/50 text-emerald-700",
+                E: "border-amber-500/20 bg-amber-50/50 text-amber-700",
+                C: "border-purple-500/20 bg-purple-50/50 text-purple-700"
+            };
+
+            const activeBtn = document.getElementById(`btn-mat-${categoryKey}`);
+            activeBtn.className = `material-tab flex flex-col items-center justify-center p-4 rounded-2xl border-2 ${colors[categoryKey]} transition-all active:scale-95`;
+
+            // HTML content generation
+            let htmlContent = `
+                <div class="flex flex-col md:flex-row gap-6 items-start">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shrink-0 ${data.iconClass} shadow-md">
+                        <i class="fa-solid ${getCategoryIcon(categoryKey)}"></i>
+                    </div>
+                    <div class="space-y-4 w-full">
+                        <div>
+                            <span class="text-xs font-extrabold tracking-widest text-slate-400 uppercase">Tipe Kepribadian Holland</span>
+                            <h4 class="text-xl font-extrabold text-slate-900">${data.title}</h4>
+                        </div>
+                        
+                        <p class="text-sm text-slate-600 leading-relaxed">${data.description}</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                            <div>
+                                <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2"><i class="fa-solid fa-tags text-brand-500 mr-2"></i>Karakter Utama:</h5>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${data.characteristics.map(item => `<span class="bg-white px-2 py-1 border border-slate-100 rounded-lg text-xs font-semibold text-slate-600">${item}</span>`).join('')}
+                                </div>
+                            </div>
+                            <div>
+                                <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2"><i class="fa-solid fa-graduation-cap text-indigo-500 mr-2"></i>Jurusan SMK yang Sangat Relevan:</h5>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${data.suitableMajors.map(item => `<span class="bg-indigo-50/80 text-indigo-700 border border-indigo-100 px-2 py-1 rounded-lg text-xs font-bold">${item}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = htmlContent;
+        }
+
+        function getCategoryIcon(key) {
+            switch(key) {
+                case 'R': return 'fa-wrench';
+                case 'I': return 'fa-flask';
+                case 'A': return 'fa-palette';
+                case 'S': return 'fa-users';
+                case 'E': return 'fa-chart-line';
+                case 'C': return 'fa-folder-open';
+                default: return 'fa-compass';
+            }
+        }
+
+
+        function goToTest() {
+            currentCategoryIndex = 0;
+            // Clear previous answers
+            userAnswers = { R: {}, I: {}, A: {}, S: {}, E: {}, C: {} };
+            showScreen('screen-test');
+            renderActiveCategoryQuestions();
+        }
+
+        // Render current category's questions inside the test screen
+        function renderActiveCategoryQuestions() {
+            const currentKey = riasecKeys[currentCategoryIndex];
+            const questions = riasecQuestions[currentKey];
+            
+            // Headline updates
+            const fullCategoryNames = {
+                R: "Realistic (R) - Realistis / Praktis",
+                I: "Investigative (I) - Investigatif / Analitis",
+                A: "Artistic (A) - Artistik / Kreatif",
+                S: "Social (S) - Sosial / Penolong",
+                E: "Enterprising (E) - Enterprising / Jiwa Bisnis",
+                C: "Conventional (C) - Konvensional / Terstruktur"
+            };
+            document.getElementById('current-section-title').textContent = fullCategoryNames[currentKey];
+            document.getElementById('category-headline-text').textContent = `Pernyataan Kategori ${fullCategoryNames[currentKey]}`;
+            document.getElementById('progress-text').textContent = `Kategori ${currentCategoryIndex + 1} dari 6`;
+            
+            // Progress Bar Update
+            const progressPercent = ((currentCategoryIndex + 1) / 6) * 100;
+            document.getElementById('test-progress-bar').style.width = `${progressPercent}%`;
+
+            // Circle indicator dots highlight
+            riasecKeys.forEach((key, index) => {
+                const dot = document.getElementById(`step-dot-${key}`);
+                if (index === currentCategoryIndex) {
+                    dot.className = "w-8 h-8 rounded-full border-2 border-brand-600 bg-brand-50 text-brand-700 flex items-center justify-center font-extrabold text-xs transition-all transform scale-110";
+                } else if (index < currentCategoryIndex) {
+                    dot.className = "w-8 h-8 rounded-full border border-brand-500 bg-brand-600 text-white flex items-center justify-center font-extrabold text-xs transition-all";
+                    dot.innerHTML = `<i class="fa-solid fa-check text-[10px]"></i>`;
+                } else {
+                    dot.className = "w-8 h-8 rounded-full border border-slate-200 text-slate-400 bg-white flex items-center justify-center font-extrabold text-xs transition-all";
+                    dot.textContent = key;
+                }
+            });
+
+            // Back button control
+            if (currentCategoryIndex === 0) {
+                document.getElementById('btn-prev-test').classList.add('invisible');
+            } else {
+                document.getElementById('btn-prev-test').classList.remove('invisible');
+            }
+
+            // Next button text control
+            if (currentCategoryIndex === 5) {
+                document.getElementById('btn-next-test-text').textContent = "Selesaikan & Lihat Hasil";
+                document.getElementById('btn-next-test-icon').className = "fa-solid fa-circle-check";
+            } else {
+                document.getElementById('btn-next-test-text').textContent = "Lanjut Kategori";
+                document.getElementById('btn-next-test-icon').className = "fa-solid fa-chevron-right";
+            }
+
+            // Populate Questions
+            const listContainer = document.getElementById('questions-container');
+            listContainer.innerHTML = '';
+
+            questions.forEach((q, idx) => {
+                const isChecked = userAnswers[currentKey][q.id] || false;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `flex items-center justify-between p-4 rounded-2xl border transition-all duration-200 hover:shadow-sm cursor-pointer ${
+                    isChecked ? 'border-brand-500 bg-brand-50/35 shadow-sm' : 'border-slate-200 hover:border-slate-300'
+                }`;
+                itemDiv.setAttribute('onclick', `toggleAnswer('${currentKey}', '${q.id}')`);
+
+                itemDiv.innerHTML = `
+                    <div class="flex items-start space-x-3 pr-4">
+                        <span class="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center text-xs text-slate-500 font-bold shrink-0 mt-0.5">${idx + 1}</span>
+                        <p class="text-sm text-slate-700 leading-relaxed font-medium select-none">${q.text}</p>
+                    </div>
+                    <div class="shrink-0 flex items-center">
+                        <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
+                            isChecked ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300'
+                        }">
+                            ${isChecked ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                        </div>
+                    </div>
+                `;
+                listContainer.appendChild(itemDiv);
+            });
+
+            updateAnsweredCountBadge();
+        }
+
+        // Handle item selection/checking
+        function toggleAnswer(category, questionId) {
+            userAnswers[category][questionId] = !userAnswers[category][questionId];
+            renderActiveCategoryQuestions();
+        }
+
+        // Answer count calculation helper
+        function updateAnsweredCountBadge() {
+            let total = 0;
+            riasecKeys.forEach(k => {
+                Object.keys(userAnswers[k]).forEach(qId => {
+                    if (userAnswers[k][qId]) total++;
+                });
+            });
+            document.getElementById('answered-count').textContent = total;
+        }
+
+        // Navigate forward in categories
+        function nextCategory() {
+            if (currentCategoryIndex < 5) {
+                currentCategoryIndex++;
+                renderActiveCategoryQuestions();
+            } else {
+                // If on final category, calculate results!
+                calculateAndShowResults();
+            }
+        }
+
+        // Navigate backward in categories
+        function prevCategory() {
+            if (currentCategoryIndex > 0) {
+                currentCategoryIndex--;
+                renderActiveCategoryQuestions();
+            }
+        }
+
+
+        let computedScores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+        let hollandCode = "";
+
+        function calculateAndShowResults() {
+            // Reset scores
+            computedScores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+
+            // Calculate sums
+            riasecKeys.forEach(key => {
+                let score = 0;
+                riasecQuestions[key].forEach(q => {
+                    if (userAnswers[key][q.id]) score++;
+                });
+                computedScores[key] = score;
+            });
+
+            // Determine Holland Code (e.g. "S-A-E" or top 3 highest scores)
+            let sortedArr = riasecKeys.map(k => ({ key: k, score: computedScores[k] }))
+                                      .sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
+            
+            // Build the string representation for highest scores
+            hollandCode = `${sortedArr[0].key}-${sortedArr[1].key}-${sortedArr[2].key}`;
+
+            // Populate congratulations texts
+            document.getElementById('result-congrats-title').textContent = `Selamat, ${studentProfile.name}!`;
+            document.getElementById('holland-code-badge').textContent = hollandCode;
+
+            // Render Radar Chart
+            renderResultChart();
+
+            // Populate scoreboard detail list
+            renderScoreBoardDetail();
+
+            // Generate detailed explanations
+            renderDetailedExplanations(sortedArr.slice(0, 3));
+
+            // Generate BMW Recommendations (Specific to the student's SMK Major!)
+            generateBMWRecommendations(sortedArr.slice(0, 3));
+
+            // Switch Screen
+            showScreen('screen-result');
+
+            // Initialize chat bot prompt suggestion
+            initAICounselor();
+        }
+
+        // Render Chart.js Radar representation of RIASEC
+        function renderResultChart() {
+            const ctx = document.getElementById('riasecRadarChart').getContext('2d');
+            
+            // Clear existing chart if any
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const data = {
+                labels: ['Realistic (R)', 'Investigative (I)', 'Artistic (A)', 'Social (S)', 'Enterprising (E)', 'Conventional (C)'],
+                datasets: [{
+                    label: 'Skor Minat Kamu',
+                    data: [
+                        computedScores.R,
+                        computedScores.I,
+                        computedScores.A,
+                        computedScores.S,
+                        computedScores.E,
+                        computedScores.C
+                    ],
+                    fill: true,
+                    backgroundColor: 'rgba(59, 130, 246, 0.25)',
+                    borderColor: 'rgb(59, 130, 246)',
+                    pointBackgroundColor: 'rgb(59, 130, 246)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgb(59, 130, 246)',
+                    borderWidth: 2.5
+                }]
+            };
+
+            chartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: true, color: '#f1f5f9' },
+                            grid: { color: '#f1f5f9' },
+                            suggestedMin: 0,
+                            suggestedMax: 5,
+                            ticks: {
+                                stepSize: 1,
+                                display: false // Clean look
+                            },
+                            pointLabels: {
+                                font: {
+                                    family: 'Plus Jakarta Sans',
+                                    size: 11,
+                                    weight: 'bold'
+                                },
+                                color: '#475569'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Populate detail scoring table
+        function renderScoreBoardDetail() {
+            const container = document.getElementById('scoreboard-progress-bars');
+            container.innerHTML = '';
+
+            const colors = {
+                R: { bg: "bg-red-500", text: "text-red-600", light: "bg-red-100/50" },
+                I: { bg: "bg-blue-500", text: "text-blue-600", light: "bg-blue-100/50" },
+                A: { bg: "bg-pink-500", text: "text-pink-600", light: "bg-pink-100/50" },
+                S: { bg: "bg-emerald-500", text: "text-emerald-600", light: "bg-emerald-100/50" },
+                E: { bg: "bg-amber-500", text: "text-amber-600", light: "bg-amber-100/50" },
+                C: { bg: "bg-purple-500", text: "text-purple-600", light: "bg-purple-100/50" }
+            };
+
+            riasecKeys.forEach(key => {
+                const score = computedScores[key];
+                const percentage = (score / 5) * 100;
+                const config = colors[key];
+
+                const div = document.createElement('div');
+                div.className = "space-y-1.5";
+                div.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-extrabold text-slate-700">${riasecLongNames[key]} (${key})</span>
+                        <span class="font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${score} / 5 Skor</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="${config.bg} h-full rounded-full transition-all duration-1000" style="width: ${percentage}%;"></div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+
+        // Render card interpretations for Top 3 personalities
+        function renderDetailedExplanations(top3) {
+            const container = document.getElementById('top-3-explanations-cards');
+            container.innerHTML = '';
+
+            top3.forEach((item, index) => {
+                const key = item.key;
+                const data = riasecMaterials[key];
+                const score = item.score;
+
+                const bgColors = {
+                    R: 'border-red-100 bg-red-50/10',
+                    I: 'border-blue-100 bg-blue-50/10',
+                    A: 'border-pink-100 bg-pink-50/10',
+                    S: 'border-emerald-100 bg-emerald-50/10',
+                    E: 'border-amber-100 bg-amber-50/10',
+                    C: 'border-purple-100 bg-purple-50/10'
+                };
+
+                const badges = {
+                    0: 'bg-brand-600 text-white',
+                    1: 'bg-indigo-100 text-indigo-700',
+                    2: 'bg-slate-100 text-slate-700'
+                };
+
+                const card = document.createElement('div');
+                card.className = `p-6 border rounded-2xl ${bgColors[key]} flex flex-col justify-between space-y-4`;
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${badges[index]}">Dominan #${index+1}</span>
+                            <span class="text-xs font-extrabold text-slate-400">Skor: ${score}/5</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg ${data.iconClass} shadow-sm shrink-0">
+                                <i class="fa-solid ${getCategoryIcon(key)}"></i>
+                            </div>
+                            <h4 class="font-extrabold text-slate-900 text-sm leading-tight">${data.title}</h4>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">${data.description}</p>
+                    </div>
+                    
+                    <div class="pt-3 border-t border-slate-100">
+                        <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">Contoh Profesi Ideal:</p>
+                        <div class="flex flex-wrap gap-1">
+                            ${data.careers.map(c => `<span class="bg-white px-2 py-0.5 border border-slate-100 rounded text-[10px] font-bold text-slate-600">${c}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+
+        // Custom SMK-major combined recommendations logic (BMW)
+        function generateBMWRecommendations(top3) {
+            const topKey = top3[0].key;
+            const secondKey = top3[1].key;
+            const major = studentProfile.major;
+
+            let recWorking = "";
+            let recStudying = "";
+            let recEntrepreneurship = "";
+
+            // Custom DB of recommendations depending on RIASEC and SMK Major
+            const recommendDb = {
+                RPL: {
+                    R: {
+                        W: "Layanan perbaikan perangkat keras komputer, setting jaringan mikrotik, atau teknisi server di korporasi maupun pusat data.",
+                        M: "D4/S1 Sistem Komputer, Teknik Komputer, Rekayasa Sistem Jaringan, atau Elektronika Instrumentasi.",
+                        E: "Membuka jasa penyedia jaringan internet lokal (RT/RW Net), bengkel service laptop, atau pemasangan smart-home system."
+                    },
+                    I: {
+                        W: "Software Developer, Back-End Engineer, Database Architect, Cybersecurity Analyst di perusahaan teknologi.",
+                        M: "S1 Informatika, Ilmu Komputer, S1 Software Engineering, atau Sistem Informasi.",
+                        E: "Mendirikan startup Software as a Service (SaaS), software house lepas, atau agensi keamanan siber."
+                    },
+                    A: {
+                        W: "Front-End Developer, UI/UX Designer, Game Designer, atau Web Developer Kreatif.",
+                        M: "D4 Desain Rekayasa Perangkat Lunak, S1 Desain Komunikasi Visual (fokus Digital Media), S1 Sistem Informasi Kreatif.",
+                        E: "Agensi pembuatan aset aset game digital 2D/3D, agensi pembuatan website portfolio premium, atau template UI kit komersial."
+                    },
+                    default: {
+                        W: "Junior Web Developer, Administrator Database, Staff IT Support, QC Tester perangkat lunak.",
+                        M: "D4 Rekayasa Perangkat Lunak Aplikasi atau S1 Sistem Informasi.",
+                        E: "Membuka jasa pembuatan web undangan digital, pembuatan website UMKM lokal, atau toko aksesoris komputer."
+                    }
+                },
+                DKV: {
+                    A: {
+                        W: "Desainer Grafis, Illustrator, Animator, Video Editor, Creative Director di agensi pemasaran atau media.",
+                        M: "S1 Desain Komunikasi Visual (DKV), S1 Desain Produk, S1 Film & Animasi, atau S1 Seni Rupa Murni.",
+                        E: "Membangun studio desain kreatif mandiri, menjadi Content Creator profesional, menjual lisensi karya ilustrasi di Microstock."
+                    },
+                    E: {
+                        W: "Art Director, Social Media Manager, Brand Consultant, Account Executive di agensi kreatif.",
+                        M: "S1 DKV (fokus Manajemen Desain), S1 Manajemen Pemasaran Digital, atau Hubungan Masyarakat.",
+                        E: "Agensi Digital Marketing komprehensif, agensi produksi merchandise kustom, atau bisnis clothing brand sendiri."
+                    },
+                    C: {
+                        W: "Technical Illustrator, Layout Editor, Desktop Publisher, Staff Pracetak di industri percetakan.",
+                        M: "D4 Teknologi Grafika, S1 Sistem Informasi Desain, atau D4 Manajemen Media Massa.",
+                        E: "Usaha digital printing berstruktur rapi, jasa layouting buku/majalah akademik, atau percetakan kemasan terstandar."
+                    },
+                    default: {
+                        W: "Junior Graphic Designer, Photographer, Assistant Video Editor, Staff Percetakan Kreatif.",
+                        M: "S1 Desain Komunikasi Visual atau D4 Produksi Film & Televisi.",
+                        E: "Membuka jasa dokumentasi pernikahan (Wedding Organizer / Photography), studio foto keliling, atau sablon kreatif."
+                    }
+                },
+                AK: {
+                    C: {
+                        W: "Analis Keuangan, Junior Auditor, Kasir/Staff Akunting di korporasi, perbankan, atau asuransi.",
+                        M: "S1 Akuntansi, S1 Perpajakan, S1 Perbankan Syariah, atau S1 Manajemen Keuangan.",
+                        E: "Membuka kantor jasa akuntan (KJA) lepas untuk pelaporan SPT Pajak UMKM, atau jasa pembukuan laporan keuangan harian."
+                    },
+                    E: {
+                        W: "Financial Advisor, Analis Kredit Perbankan, Pialang Saham, Corporate Treasurer.",
+                        M: "S1 Manajemen Bisnis, S1 Keuangan & Investasi, atau S1 Akuntansi Bisnis.",
+                        E: "Menjadi investor mandiri, membuka konsultasi manajemen risiko usaha kecil, atau memulai bisnis franchise makanan."
+                    },
+                    default: {
+                        W: "Kasir Toko, Tenaga Administrasi Gudang, Staff Pembukuan Sederhana, Teller Bank.",
+                        M: "D4 Akuntansi Sektor Publik, D4 Akuntansi Perpajakan, atau S1 Manajemen.",
+                        E: "Membuka agen pembayaran tagihan resmi (PPOB), jasa penulisan/ketik laporan terstruktur, atau agen resmi logistik."
+                    }
+                },
+                ULW: {
+                    S: {
+                        W: "Pemandu wisata profesional, Customer Relations Officer, pramugari/pramugara, staf Front Office hotel atau resort.",
+                        M: "D4/S1 Usaha Perjalanan Wisata, Manajemen Destinasi Pariwisata, Hubungan Internasional, atau Manajemen Perhotelan.",
+                        E: "Mendirikan agensi tour organizer lokal khusus edukasi sekolah, agensi tour guide lepas, atau content creator pariwisata daerah."
+                    },
+                    E: {
+                        W: "Travel Planner, Tour Consultant, Sales/Marketing di Biro Perjalanan Wisata (BPW), Event/MICE Coordinator.",
+                        M: "S1 Destinasi Pariwisata, S1 Kewirausahaan, S1 Manajemen Bisnis Pariwisata.",
+                        E: "Membuka usaha Biro Perjalanan Wisata (BPW) mandiri, agensi penyedia paket outbound/outing korporat, atau manajemen transportasi wisata."
+                    },
+                    default: {
+                        W: "Ticketing Staff, staf operasional bandara, petugas pelayanan informasi pariwisata, pemandu wisata junior.",
+                        M: "D4 Pengelolaan Perhotelan atau D4 Manajemen Konvensi & Acara (MICE).",
+                        E: "Membuka agen penjualan tiket & paket wisata online, jasa penyewaan perlengkapan travel, atau pengelolaan homestay/villa."
+                    }
+                },
+                LK: {
+                    S: {
+                        W: "Asisten Perawat di RS/Klinik, pengasuh lansia profesional (caregiver) di lembaga kesehatan nasional/internasional.",
+                        M: "S1 Keperawatan, S1 Kesehatan Masyarakat, S1 Gizi, atau D4 Fisioterapi.",
+                        E: "Membuka jasa penyedia perawat panggilan rumah (home care agency), agensi perawatan anak pasca-melahirkan, atau penitipan lansia (daycare) premium."
+                    },
+                    I: {
+                        W: "Asisten Laboratorium medis, staf rekam medis rumah sakit, asisten riset klinis, staf kendali mutu fasilitas kesehatan.",
+                        M: "S1 Farmasi, D4 Teknologi Laboratorium Medis (TLM), atau S1 Administrasi Rumah Sakit.",
+                        E: "Membuka usaha depo pengisian oksigen medis, apotek mandiri (berkolaborasi dengan Apoteker), atau jasa kurir khusus pengantaran spesimen medis."
+                    },
+                    default: {
+                        W: "Asisten apoteker junior, pramurukti/caregiver, staf pendaftaran klinik kesehatan, asisten administrasi puskesmas.",
+                        M: "D3/D4 Kebidanan, D4 Rekam Medis & Informasi Kesehatan.",
+                        E: "Membuka toko penjualan alat kesehatan (alkes) mandiri, jasa katering makanan sehat (diet/medis khusus), atau penyewaan ranjang medis portabel."
+                    }
+                },
+                TKJ: {
+                    R: {
+                        W: "Teknisi Jaringan Komputer, Network Operations Center (NOC) Junior, Teknisi Fiber Optic lapangan.",
+                        M: "D4 Teknik Rekayasa Jaringan, S1 Teknik Telekomunikasi, S1 Sistem Komputer.",
+                        E: "Membuka usaha pemasangan CCTV, jaringan RT/RW Net, instalasi kabel LAN kantoran."
+                    },
+                    I: {
+                        W: "Network Engineer, Cloud Administrator, Cybersecurity Support Specialist.",
+                        M: "S1 Keamanan Siber, S1 Ilmu Komputer, S1 Sistem Informasi.",
+                        E: "Konsultan sistem keamanan siber perkantoran kecil, agensi penyedia server awan (VPS Hosting)."
+                    },
+                    default: {
+                        W: "Teknisi Komputer, Staff IT Helpdesk, Admin Jaringan Kantor.",
+                        M: "D4 Teknik Komputer & Jaringan, S1 Sistem Jaringan Telekomunikasi.",
+                        E: "Membuka jasa perbaikan komputer, penjualan aksesoris networking, instalasi hotspot cafe."
+                    }
+                },
+                default: {
+                    R: {
+                        W: "Bekerja sebagai operator teknis industri, teknis instalasi sarana prasarana, atau supervisor teknik lapangan.",
+                        M: "Melanjutkan ke program D4/S1 Teknik Mesin, Teknik Industri, atau Logistik Terapan.",
+                        E: "Membuka jasa perbengkelan terintegrasi, jasa manufaktur alat tepat guna, atau manufaktur komponen lokal."
+                    },
+                    I: {
+                        W: "Analis Sistem, staf kendali mutu (Quality Control), atau peneliti operasional di industri manufaktur.",
+                        M: "Kuliah di jurusan Sains Terapan, S1 Statistika, S1 Sistem Informasi Industri.",
+                        E: "Membuka konsultan analisis efisiensi operasional bisnis atau mendirikan pusat riset swasta skala kecil."
+                    },
+                    A: {
+                        W: "Staf kreatif multimedia industri, desainer grafis in-house, atau perancang kemasan produk pemasaran.",
+                        M: "Melanjutkan ke D4 Desain Grafis, S1 Ilmu Komunikasi, S1 Desain Kemasan.",
+                        E: "Membuka studio konten kreator lokal, jasa pembuatan packaging UMKM, atau industri kerajinan dekoratif."
+                    },
+                    S: {
+                        W: "Staf hubungan pelanggan (PR), fasilitator komunitas, tim pelatihan/edukasi karyawan industri.",
+                        M: "Melanjutkan ke S1 Psikologi, S1 Manajemen SDM, S1 Ilmu Hubungan Masyarakat.",
+                        E: "Membuka lembaga pelatihan keterampilan kerja (LPK), yayasan sosial mandiri, atau bisnis jasa event planner."
+                    },
+                    E: {
+                        W: "Penyunting strategi promosi, manajer toko ritel, staf eksekutif hubungan bisnis.",
+                        M: "Jurusan S1 Manajemen Bisnis Internasional, S1 Kewirausahaan, S1 Manajemen Pemasaran.",
+                        E: "Mulai mendirikan usaha mandiri berbasis tren, membuka jasa distribusi keagenan barang manufaktur."
+                    },
+                    C: {
+                        W: "Staf pengarsip data industri, staf kepatuhan administrasi perpajakan, atau koordinator logistik pergudangan.",
+                        M: "Kuliah D4 Administrasi Perkantoran, S1 Kearsipan Digital, S1 Manajemen Logistik.",
+                        E: "Jasa digitalisasi dokumen arsip untuk instansi, jasa pengelolaan gudang kecil, toko ATK komprehensif."
+                    }
+                }
+            };
+
+            // Read database matching student's major
+            const majorKey = recommendDb[major] ? major : 'default';
+            const matchedRec = recommendDb[majorKey][topKey] || recommendDb[majorKey][secondKey] || recommendDb[majorKey]['default'];
+
+            document.getElementById('rec-working').innerHTML = matchedRec.W;
+            document.getElementById('rec-studying').innerHTML = matchedRec.M;
+            document.getElementById('rec-entrepreneurship').innerHTML = matchedRec.E;
+        }
+
+
+        function initAICounselor() {
+            // Put welcome chat message in Chat Log
+            const chatLog = document.getElementById('chat-messages-container');
+            chatLog.innerHTML = `
+                <div class="bg-brand-50 text-brand-900 text-xs p-3.5 rounded-2xl border border-brand-100 max-w-[85%] self-start space-y-1">
+                    <p class="font-extrabold">Halo, ${studentProfile.name}! 👋</p>
+                    <p>Selamat atas hasil tes kepribadian Holland Code kamu: <strong class="text-brand-600">${hollandCode}</strong>.</p>
+                    <p>Sebagai AI Konselor Karir, saya melihat kamu saat ini berada di jurusan <strong>${document.getElementById('input-major').options[document.getElementById('input-major').selectedIndex].text}</strong>. Ini adalah kombinasi yang sangat menarik!</p>
+                    <p>Silakan tanyakan ke saya jika ada hal-hal yang membingungkan seputar strategi pasca kelulusan SMK (Bekerja, Melanjutkan Kuliah, atau Wirausaha). Saya siap memberikan arahan!</p>
+                </div>
+            `;
+            chatHistory = [];
+        }
+
+        // Handle sending custom messages to Gemini API
+        async function handleSendMessage(e) {
+            if (e) e.preventDefault();
+            const inputEl = document.getElementById('chat-message-input');
+            const messageText = inputEl.value.trim();
+            if (!messageText) return;
+
+            // Clear input box immediately
+            inputEl.value = '';
+
+            await runCounselorFlow(messageText);
+        }
+
+        // Handle quick-button selection
+        async function sendQuickPrompt(promptText) {
+            await runCounselorFlow(promptText);
+        }
+
+        // Core AI processing
+        async function runCounselorFlow(userMessage) {
+            const chatLog = document.getElementById('chat-messages-container');
+
+            // Render user message bubble
+            const userBubble = document.createElement('div');
+            userBubble.className = "bg-slate-200 text-slate-800 text-xs p-3.5 rounded-2xl max-w-[85%] self-end";
+            userBubble.innerHTML = `<p class="font-bold">Kamu:</p><p class="mt-0.5">${userMessage}</p>`;
+            chatLog.appendChild(userBubble);
+            chatLog.scrollTop = chatLog.scrollHeight;
+
+            // Render Loading indicator
+            const loadBubble = document.createElement('div');
+            loadBubble.id = "chat-loading-indicator";
+            loadBubble.className = "bg-slate-100 text-slate-400 text-xs p-3 rounded-2xl max-w-[50%] self-start flex items-center space-x-2";
+            loadBubble.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>Menganalisis opsi karir...</span>`;
+            chatLog.appendChild(loadBubble);
+            chatLog.scrollTop = chatLog.scrollHeight;
+
+            // Construct System Prompt for Career BK Counselor Role
+            const majorText = document.getElementById('input-major').options[document.getElementById('input-major').selectedIndex].text;
+            const systemPrompt = `
+                Kamu adalah seorang Guru Bimbingan Konseling (BK) ahli di SMK yang bertugas melayani konsultasi karir secara interaktif, penuh motivasi, dan informatif.
+                
+                Data Siswa yang kamu ajak bicara:
+                - Nama: ${studentProfile.name}
+                - Kelas: ${studentProfile.classLevel} SMK
+                - Sekolah: ${studentProfile.school}
+                - Jurusan SMK saat ini: ${majorText}
+                - Hasil Tes RIASEC (Holland Code): ${hollandCode} (R:${computedScores.R}, I:${computedScores.I}, A:${computedScores.A}, S:${computedScores.S}, E:${computedScores.E}, C:${computedScores.C})
+                
+                Aturan Respons:
+                1. Jawab secara personal dan ramah menggunakan bahasa Indonesia yang santun tetapi tetap asyik untuk anak SMK (pake sebutan 'kamu', 'hebat', dsb.).
+                2. Berikan arahan karir berbasis konsep BMW SMK (Bekerja, Melanjutkan Kuliah, Wirausaha) yang sinkron dengan Jurusan SMK mereka saat ini dan tipe RIASEC-nya.
+                3. Jangan memberikan jawaban yang terlalu panjang (maksimal 2-3 paragraf pendek terstruktur) agar mudah dibaca di smartphone.
+                4. Bila merekomendasikan kuliah, sebutkan nama jurusan kuliah spesifik (misal: S1 Informatika, D4 Rekayasa Jaringan, dsb.).
+            `;
+
+            // Prepare Api Endpoint & payload for gemini-3-flash-preview
+            // As per instructions, leaving key blank so Canvas will auto inject it at runtime.
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            // Compile chat history in proper format
+            chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
+
+            const payload = {
+                contents: [
+                    {
+                        role: "user",
+                        parts: [{ text: `System Instruction: ${systemPrompt}\n\nUser Question: ${userMessage}` }]
+                    }
+                ]
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                // Remove Loading Indicator
+                const loader = document.getElementById('chat-loading-indicator');
+                if (loader) loader.remove();
+
+                const candidate = result.candidates?.[0];
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const aiText = candidate.content.parts[0].text;
+
+                    // Render AI Response Bubble
+                    const aiBubble = document.createElement('div');
+                    aiBubble.className = "bg-brand-50 text-brand-900 text-xs p-3.5 rounded-2xl border border-brand-100 max-w-[85%] self-start space-y-1";
+                    aiBubble.innerHTML = `
+                        <p class="font-extrabold text-brand-700"><i class="fa-solid fa-graduation-cap"></i> AI Konselor BK:</p>
+                        <div class="leading-relaxed whitespace-pre-line">${aiText}</div>
+                    `;
+                    chatLog.appendChild(aiBubble);
+                    
+                    // Save response to local state chat history
+                    chatHistory.push({ role: "model", parts: [{ text: aiText }] });
+                } else {
+                    throw new Error("Gagal mengekstrak respon AI.");
+                }
+
+            } catch (error) {
+                console.error("AI Error: ", error);
+                const loader = document.getElementById('chat-loading-indicator');
+                if (loader) loader.remove();
+
+                const errBubble = document.createElement('div');
+                errBubble.className = "bg-red-50 text-red-900 text-xs p-3.5 rounded-2xl border border-red-100 max-w-[85%] self-start";
+                errBubble.innerHTML = `<p class="font-bold">Koneksi Terganggu</p><p>Sistem AI BK sedang sibuk sementara waktu. Tapi tenang, hasil analisismu di atas sudah 100% valid!</p>`;
+                chatLog.appendChild(errBubble);
+            }
+
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+
+        // Reset Test state
+        function resetTest() {
+            userAnswers = { R: {}, I: {}, A: {}, S: {}, E: {}, C: {} };
+            currentCategoryIndex = 0;
+            showScreen('screen-learning');
+        }
+
+        // Print Report Window
+        function printReport() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
